@@ -200,6 +200,24 @@ function exportKPIEvaluationDoc(monthKey, empName, role, useActualOnly){
       body.appendParagraph('Ghi chú: '+entry.input.note).editAsText().setForegroundColor('#000000');
     }
 
+    // [MỚI 02/12/2026] IV. Danh sách khách hàng mới đủ điều kiện nhận thưởng (chỉ NVKD B2B; CSKH không có mục KH mới)
+    if(!isCSKH){
+      try{
+        var _byEmp = _kpiNewCustDetailByEmp_(monthKey);
+        var _mine = _byEmp[empName] || [];
+        body.appendParagraph('');
+        body.appendParagraph('IV. DANH SÁCH KHÁCH HÀNG MỚI ĐỦ ĐIỀU KIỆN NHẬN THƯỞNG THÁNG '+mm+'/'+yyyy).editAsText().setBold(true).setFontSize(13).setForegroundColor('#000000');
+        _kpiAppendNewCustTable_(body, _mine, false, 595.3-110);
+        body.appendParagraph('Điều kiện: khách mới trong tháng và có đơn đầu tiên trên 3.000.000đ HOẶC đã đặt từ 3 đơn trở lên; chỉ tính đơn đã được duyệt. Giá trị = tổng tiền các đơn trong tháng.').editAsText().setFontSize(9.5).setForegroundColor('#000000');
+        if(Math.floor(entry.newCustActual||0) !== _mine.length){
+          body.appendParagraph('Lưu ý: số KH mới tính thưởng trên phiếu là '+Math.floor(entry.newCustActual||0)+' KH (đã điều chỉnh thủ công), khác danh sách hệ thống ('+_mine.length+' KH).').editAsText().setBold(true).setFontSize(9.5).setForegroundColor('#000000');
+        }
+      } catch(eNc){
+        body.appendParagraph('IV. DANH SÁCH KHÁCH HÀNG MỚI ĐỦ ĐIỀU KIỆN NHẬN THƯỞNG THÁNG '+mm+'/'+yyyy).editAsText().setBold(true).setFontSize(13).setForegroundColor('#000000');
+        body.appendParagraph('Không lấy được danh sách: '+eNc).editAsText().setFontSize(10).setForegroundColor('#000000');
+      }
+    }
+
     // [MỚI] Chữ ký: Nhân viên - Trưởng phòng Kinh doanh - Ban Giám Đốc
     body.appendParagraph('');
     body.appendParagraph('');

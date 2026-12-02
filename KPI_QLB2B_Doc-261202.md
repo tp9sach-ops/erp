@@ -116,6 +116,27 @@ function exportQLB2BEvaluationDocV2(p) {
       body.appendParagraph('Ghi chú: ' + p.note).editAsText().setForegroundColor(BLACK);
     }
 
+    // [MỚI 02/12/2026] IV. Danh sách khách hàng mới đủ điều kiện nhận thưởng
+    body.appendParagraph('');
+    body.appendParagraph('IV. DANH SÁCH KHÁCH HÀNG MỚI ĐỦ ĐIỀU KIỆN NHẬN THƯỞNG THÁNG ' + mm + '/' + yyyy).editAsText().setBold(true).setFontSize(13).setForegroundColor(BLACK);
+    try {
+      const byEmp = _kpiNewCustDetailByEmp_(monthKey);
+      const team = [], self = [];
+      Object.keys(byEmp).forEach(function (emp) {
+        byEmp[emp].forEach(function (r) { r.emp = emp; (emp === shortName ? self : team).push(r); });
+      });
+      const byDate = function (a, b) { return String(a.dates[0]).split('/').reverse().join('').localeCompare(String(b.dates[0]).split('/').reverse().join('')); };
+      team.sort(byDate); self.sort(byDate);
+      body.appendParagraph('A. Khách hàng mới của các NVKD B2B (căn cứ Mục 1a - tổng KH mới toàn kênh)').editAsText().setBold(true).setFontSize(11).setForegroundColor(BLACK);
+      _kpiAppendNewCustTable_(body, team, true, 595.3 - 110);
+      body.appendParagraph('');
+      body.appendParagraph('B. Khách hàng mới do Quản lý B2B phụ trách trên hệ thống (đối chiếu Mục 1b - số KH tự kiếm tính thưởng do nhập tay)').editAsText().setBold(true).setFontSize(11).setForegroundColor(BLACK);
+      _kpiAppendNewCustTable_(body, self, false, 595.3 - 110);
+      body.appendParagraph('Điều kiện: khách mới trong tháng và có đơn đầu tiên trên 3.000.000đ HOẶC đã đặt từ 3 đơn trở lên; chỉ tính đơn đã được duyệt. Giá trị = tổng tiền các đơn trong tháng.').editAsText().setFontSize(9.5).setForegroundColor(BLACK);
+    } catch (eNc) {
+      body.appendParagraph('Không lấy được danh sách khách hàng mới: ' + eNc).editAsText().setFontSize(10).setForegroundColor(BLACK);
+    }
+
     // Khung ký: Nhân viên - Trưởng phòng Kinh doanh - Ban Giám Đốc (_kpiFinalizeDoc_ tự dàn lại: chức danh / chỗ ký / họ tên)
     body.appendParagraph('');
     body.appendParagraph('');
